@@ -5,10 +5,27 @@ on:
     branches:
       - main
     paths:
+      # Code
       - 'crates/**'
       - 'packages/**'
       - 'examples/**'
+      - 'xtask/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'package.json'
+      - 'yarn.lock'
+      # Tests
+      - 'e2e/**'
+      - 'e2e.config.ts'
+      # CI
+      - 'mise.toml'
+      - '.github/workflows/e2e.yml'
+      # Docs
+      - '!**/*.md'
   pull_request: null
+
+env:
+  E2E_TELEMETRY_DISABLED: '1'
 
 jobs:
   build:
@@ -19,10 +36,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Setup Tools
         uses: jdx/mise-action@v3
-      - name: Install Maestro
-        run: curl -Ls "https://get.maestro.mobile.dev" | bash
-      - name: Add Maestro to PATH
-        run: echo "${HOME}/.maestro/bin" >> $GITHUB_PATH
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -98,10 +111,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 17
-      - name: Install Maestro
-        run: curl -Ls "https://get.maestro.mobile.dev" | bash
-      - name: Add Maestro to PATH
-        run: echo "${HOME}/.maestro/bin" >> $GITHUB_PATH
       - name: Download artifacts
         uses: actions/download-artifact@v5
         with:
@@ -154,7 +163,7 @@ jobs:
             cd "$GITHUB_WORKSPACE/examples/${{ matrix.react-native.version }}/android"
             adb install -r "$(find . -name "*.apk" -path "*/outputs/apk/release/*" | head -n 1)"
             cd $GITHUB_WORKSPACE
-            MAESTRO_APP_ID=${{ matrix.react-native.app-identifier }} MAESTRO_DRIVER_STARTUP_TIMEOUT=600000 yarn e2e
+            E2E_APP_ID=${{ matrix.react-native.app-identifier }} yarn e2e --target android
 
   e2e-ios:
     strategy:
@@ -186,10 +195,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Setup Tools
         uses: jdx/mise-action@v3
-      - name: Install Maestro
-        run: curl -Ls "https://get.maestro.mobile.dev" | bash
-      - name: Add Maestro to PATH
-        run: echo "${HOME}/.maestro/bin" >> $GITHUB_PATH
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -245,10 +250,9 @@ jobs:
           echo "Installing app: $APP_PATH"
           xcrun simctl install booted "$APP_PATH"
       - name: Run E2E tests - ${{ matrix.react-native.version }}
-        run: yarn e2e
+        run: yarn e2e --target ios
         env:
-          MAESTRO_APP_ID: ${{ matrix.react-native.app-identifier }}
-          MAESTRO_DRIVER_STARTUP_TIMEOUT: 600000
+          E2E_APP_ID: ${{ matrix.react-native.app-identifier }}
 
   e2e-pass-report:
     runs-on: ubuntu-latest
