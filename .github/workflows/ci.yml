@@ -17,9 +17,17 @@ on:
     tags-ignore:
       - '**'
     paths:
+      # Code
       - 'crates/**'
       - 'packages/**'
+      - 'xtask/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      # CI
+      - 'mise.toml'
       - '.github/workflows/ci.yml'
+      # Docs
+      - '!**/*.md'
   pull_request: null
 
 jobs:

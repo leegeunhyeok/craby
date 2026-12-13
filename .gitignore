@@ -203,3 +203,7 @@ examples/**/Cargo.lock
 
 # vitepress
 docs/.vitepress/cache
+
+# e2e
+.e2e/*
+!.e2e/cache/
